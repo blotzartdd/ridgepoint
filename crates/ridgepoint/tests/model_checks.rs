@@ -24,6 +24,7 @@ fn hardware(name: &str) -> Hardware {
 fn param_counts_match_published_checkpoints() {
     // Hugging Face checkpoint sizes.
     assert_eq!(model("gpt2_small.toml").param_count().total, 124_439_808);
+    assert_eq!(model("llama3_2_1b.toml").param_count().total, 1_235_814_400);
     assert_eq!(model("llama3_8b.toml").param_count().total, 8_030_261_248);
     assert_eq!(model("llama3_70b.toml").param_count().total, 70_553_706_496);
 }
