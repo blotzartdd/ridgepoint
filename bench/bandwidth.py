@@ -37,7 +37,9 @@ def main() -> None:
 
     with args.out.open("w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["gpu", "dtype", "kernel", "tensor_bytes", "bytes_moved", "time_s", "gb_s"])
+        writer.writerow(
+            ["gpu", "dtype", "kernel", "tensor_bytes", "bytes_moved", "time_s", "gb_s", "sm_clock_mhz", "power_w"]
+        )
         for size in SIZES:
             n = size // elem_bytes
             a = torch.randn(n, dtype=dtype, device="cuda")
@@ -50,10 +52,15 @@ def main() -> None:
                 "reduce": (lambda: torch.sum(a, dim=0, out=s), size + elem_bytes),
             }
             for name, (fn, moved) in kernels.items():
-                t = cuda_time(fn, iters=args.iters)
-                gb_s = moved / t / 1e9
-                writer.writerow([gpu, args.dtype, name, size, moved, f"{t:.9g}", f"{gb_s:.4g}"])
-                print(f"{name:<7} {size / 2**20:10.2f} MiB  {t * 1e6:10.1f} us  {gb_s:8.1f} GB/s")
+                r = cuda_time(fn, iters=args.iters)
+                gb_s = moved / r.time_s / 1e9
+                writer.writerow(
+                    [gpu, args.dtype, name, size, moved, f"{r.time_s:.9g}", f"{gb_s:.4g}", r.sm_clock_mhz, r.power_w]
+                )
+                print(
+                    f"{name:<7} {size / 2**20:10.2f} MiB  {r.time_s * 1e6:10.1f} us  {gb_s:8.1f} GB/s"
+                    f"  {r.sm_clock_mhz:>5} MHz  {r.power_w:>5} W"
+                )
             del a, b, c
 
 

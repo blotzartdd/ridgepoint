@@ -112,6 +112,32 @@ pub fn causal_pairs(q_len: u64, past_len: u64) -> f64 {
     q * past + q * (q + 1.0) / 2.0
 }
 
+/// Fused causal attention (FlashAttention-style): `q_len` new tokens per sequence attend to
+/// `past_len` cached tokens and to each other. Scores stay on chip, so HBM traffic is Q,
+/// K, V in and O out. Softmax FLOPs on the vector units are ignored.
+pub fn attention(
+    batch: u64,
+    q_dim: u64,
+    kv_dim: u64,
+    q_len: u64,
+    past_len: u64,
+    dtype: Dtype,
+) -> Op {
+    let b = batch as f64;
+    let q = q_len as f64;
+    let kv_len = (past_len + q_len) as f64;
+    let (q_dim, kv_dim) = (q_dim as f64, kv_dim as f64);
+    Op {
+        name: "attention".into(),
+        phase: Phase::Forward,
+        unit: Unit::Matmul,
+        // QK^T and PV: 2 FLOPs per multiply-add each, summed over heads (n_heads * head_dim = q_dim).
+        flops: 4.0 * b * causal_pairs(q_len, past_len) * q_dim,
+        bytes: dtype.bytes() * (2.0 * b * q * q_dim + 2.0 * b * kv_len * kv_dim),
+        count: 1,
+    }
+}
+
 pub fn build_ops(model: &ModelConfig, workload: Workload, dtype: Dtype) -> Vec<Op> {
     let (batch, q_len, past_len, training, logit_rows) = match workload {
         Workload::Train { batch, seq_len } => (batch, seq_len, 0, true, batch * seq_len),
@@ -297,32 +323,19 @@ impl Builder {
         }
     }
 
-    /// Fused causal attention: scores stay on chip, so HBM traffic is Q, K, V in and O out.
-    /// Softmax FLOPs on the vector units are ignored.
     fn attention(&mut self, batch: u64, q_dim: u64, kv_dim: u64, q_len: u64, past_len: u64) {
-        let b = batch as f64;
-        let q = q_len as f64;
-        let kv_len = (past_len + q_len) as f64;
-        let (q_dim, kv_dim) = (q_dim as f64, kv_dim as f64);
-        let a = self.dtype.bytes();
-        // QKᵀ and PV: 2 FLOPs per multiply-add each, summed over heads (n_heads * head_dim = q_dim).
-        let flops = 4.0 * b * causal_pairs(q_len, past_len) * q_dim;
         let fwd = Op {
-            name: "attention".into(),
-            phase: Phase::Forward,
-            unit: Unit::Matmul,
-            flops,
-            bytes: a * (2.0 * b * q * q_dim + 2.0 * b * kv_len * kv_dim),
             count: self.count,
+            ..attention(batch, q_dim, kv_dim, q_len, past_len, self.dtype)
         };
         if self.training {
             // FlashAttention-2 backward runs 5 forward-sized matmuls (score recompute plus
-            // dV, dP, dQ, dK), reads Q, K, V, O, dO and writes dQ, dK, dV.
+            // dV, dP, dQ, dK), reads Q, K, V, O, dO and writes dQ, dK, dV: twice the forward traffic.
             self.backward.push(Op {
                 name: "attention.bwd".into(),
                 phase: Phase::Backward,
-                flops: 2.5 * flops,
-                bytes: a * (4.0 * b * q * q_dim + 4.0 * b * kv_len * kv_dim),
+                flops: 2.5 * fwd.flops,
+                bytes: 2.0 * fwd.bytes,
                 ..fwd.clone()
             });
         }
@@ -353,5 +366,24 @@ mod tests {
         assert_eq!(causal_pairs(4, 0), 10.0);
         // Decoding one token over 7 cached ones sees all 8.
         assert_eq!(causal_pairs(1, 7), 8.0);
+    }
+
+    /// Llama-3 8B heads: 32 query heads and 8 KV heads of 128, so q_dim 4096 and kv_dim 1024.
+    #[test]
+    fn attention_prefill_counts() {
+        let op = attention(1, 4096, 1024, 4096, 0, Dtype::Bf16);
+        // 4 * (4096 * 4097 / 2 pairs) * 4096.
+        assert_eq!(op.flops, 137_472_507_904.0);
+        // Q and O: 2 * 4096 * 4096, K and V: 2 * 4096 * 1024, at 2 bytes.
+        assert_eq!(op.bytes, 83_886_080.0);
+    }
+
+    #[test]
+    fn attention_decode_reads_the_kv_cache() {
+        let op = attention(1, 4096, 1024, 1, 4095, Dtype::Bf16);
+        // One query over 4096 keys.
+        assert_eq!(op.flops, 4.0 * 4096.0 * 4096.0);
+        // Q and O: 2 * 4096, K and V: 2 * 4096 * 1024, at 2 bytes.
+        assert_eq!(op.bytes, 16_793_600.0);
     }
 }

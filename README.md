@@ -49,20 +49,26 @@ and `ridgepoint gemm --hw ... -m 1 -k 4096 -n 4096` predicts a single GEMM.
 
 ### Validating on a GPU
 
-1. **Benchmark (Colab):** open `notebooks/colab_single_gpu.ipynb` in Colab with an L4
+1. **Benchmark (Colab):** open `notebooks/colab_single_gpu.ipynb` in Colab with a GPU
    runtime and run all cells. It runs the GEMM, HBM-bandwidth and attention sweeps in
-   `bench/`, records clocks and power, and downloads `results_l4.zip`. On another machine
-   with a GPU, run the scripts directly, e.g. `python bench/gemm.py --dtype bf16 --out results/l4/gemm_bf16.csv`.
-2. **Validate (locally, no GPU):** unzip the results at the repo root, then compare the
-   measurements with the model and fit `[efficiency]`:
+   `bench/`, recording SM clock and power per shape, and downloads `results_<gpu>.zip`.
+   On another machine with a GPU, run the scripts directly, e.g.
+   `python bench/gemm.py --dtype fp16 --out results/t4/gemm_fp16.csv`.
+2. **Validate (locally, no GPU):** unzip the results at the repo root, then:
 
 ```sh
 cargo build --release
-python3 validation/gemm.py results/l4/gemm_bf16.csv --bandwidth results/l4/bandwidth_bf16.csv
+python3 validation/gemm.py results/t4/gemm_fp16.csv --bandwidth results/t4/bandwidth_fp16.csv
+python3 validation/attention.py results/t4/attention_fp16.csv --calibrated results/t4/t4_calibrated.toml
 ```
 
-It prints the error per GEMM for the spec-sheet and the calibrated roofline, and writes
-the per-shape CSV and the calibrated hardware config next to the input.
+`validation/gemm.py` calibrates `[efficiency]`: memory and kernel overhead come from the
+bandwidth sweep, and compute is the only knob fitted on GEMMs. It reports the error per
+GEMM for the spec-sheet roofline, the calibrated one, and leave-one-out (each shape
+predicted by a fit on the others), and writes the calibrated config. `validation/attention.py`
+fits nothing: it checks how well that calibration carries over to fused attention.
+`ridgepoint attention --hw ... --n-heads 32 --n-kv-heads 8 --head-dim 128 --q-len 1 --kv-len 4096`
+predicts a single attention call.
 
 ## Model
 
