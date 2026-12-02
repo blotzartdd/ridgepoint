@@ -47,7 +47,7 @@ def main() -> None:
             kernels = {
                 "copy": (lambda: c.copy_(a), 2 * size),
                 "add": (lambda: torch.add(a, b, out=c), 3 * size),
-                "reduce": (lambda: torch.sum(a, out=s), size + elem_bytes),
+                "reduce": (lambda: torch.sum(a, dim=0, out=s), size + elem_bytes),
             }
             for name, (fn, moved) in kernels.items():
                 t = cuda_time(fn, iters=args.iters)
