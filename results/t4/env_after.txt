@@ -1,0 +1,61 @@
+
+==============NVSMI LOG==============
+
+Timestamp                                 : Wed Dec  2 14:56:50 2026
+Driver Version                            : 580.82.07
+CUDA Version                              : 13.0
+
+Attached GPUs                             : 1
+GPU 00000000:00:04.0
+    Performance State                     : P0
+    Clocks Event Reasons
+        Idle                              : Not Active
+        Applications Clocks Setting       : Not Active
+        SW Power Cap                      : Not Active
+        HW Slowdown                       : Not Active
+            HW Thermal Slowdown           : Not Active
+            HW Power Brake Slowdown       : Not Active
+        Sync Boost                        : Not Active
+        SW Thermal Slowdown               : Not Active
+        Display Clock Setting             : Not Active
+    Clocks Event Reasons Counters
+        SW Power Capping                  : 142832257 us
+        Sync Boost                        : 0 us
+        SW Thermal Slowdown               : 0 us
+        HW Thermal Slowdown               : 0 us
+        HW Power Braking                  : 0 us
+    Sparse Operation Mode                 : N/A
+    GPU Power Readings
+        Average Power Draw                : N/A
+        Instantaneous Power Draw          : 52.49 W
+        Current Power Limit               : 70.00 W
+        Requested Power Limit             : 70.00 W
+        Default Power Limit               : 70.00 W
+        Min Power Limit                   : 60.00 W
+        Max Power Limit                   : 70.00 W
+    Power Samples
+        Duration                          : 2.38 sec
+        Number of Samples                 : 119
+        Max                               : 70.14 W
+        Min                               : 37.38 W
+        Avg                               : 57.47 W
+    GPU Memory Power Readings 
+        Average Power Draw                : N/A
+        Instantaneous Power Draw          : N/A
+    Module Power Readings
+        Average Power Draw                : N/A
+        Instantaneous Power Draw          : N/A
+        Current Power Limit               : N/A
+        Requested Power Limit             : N/A
+        Default Power Limit               : N/A
+        Min Power Limit                   : N/A
+        Max Power Limit                   : N/A
+    Clocks
+        Graphics                          : 1590 MHz
+        SM                                : 1590 MHz
+        Memory                            : 5000 MHz
+        Video                             : 1470 MHz
+    Applications Clocks
+        Graphics                          : 585 MHz
+        Memory                            : 5001 MHz
+    Default Applications Clocks

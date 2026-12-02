@@ -34,14 +34,17 @@ def main() -> None:
 
     with args.out.open("w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["gpu", "dtype", "m", "k", "n", "time_s", "tflops"])
+        writer.writerow(["gpu", "dtype", "m", "k", "n", "time_s", "tflops", "sm_clock_mhz", "power_w"])
         for m, k, n in shapes():
             a = torch.randn(m, k, dtype=dtype, device="cuda")
             b = torch.randn(k, n, dtype=dtype, device="cuda")
-            t = cuda_time(lambda: torch.matmul(a, b), iters=args.iters)
-            tflops = 2 * m * k * n / t / 1e12
-            writer.writerow([gpu, args.dtype, m, k, n, f"{t:.9g}", f"{tflops:.4g}"])
-            print(f"{m:>6} x {k:>6} x {n:>6}  {t * 1e6:10.1f} us  {tflops:8.2f} TFLOP/s")
+            r = cuda_time(lambda: torch.matmul(a, b), iters=args.iters)
+            tflops = 2 * m * k * n / r.time_s / 1e12
+            writer.writerow([gpu, args.dtype, m, k, n, f"{r.time_s:.9g}", f"{tflops:.4g}", r.sm_clock_mhz, r.power_w])
+            print(
+                f"{m:>6} x {k:>6} x {n:>6}  {r.time_s * 1e6:10.1f} us  {tflops:8.2f} TFLOP/s"
+                f"  {r.sm_clock_mhz:>5} MHz  {r.power_w:>5} W"
+            )
 
 
 if __name__ == "__main__":
