@@ -1,7 +1,7 @@
 
 ==============NVSMI LOG==============
 
-Timestamp                                 : Wed Dec  2 14:39:49 2026
+Timestamp                                 : Wed Dec  2 14:56:50 2026
 Driver Version                            : 580.82.07
 CUDA Version                              : 13.0
 
@@ -19,7 +19,7 @@ GPU 00000000:00:04.0
         SW Thermal Slowdown               : Not Active
         Display Clock Setting             : Not Active
     Clocks Event Reasons Counters
-        SW Power Capping                  : 91135588 us
+        SW Power Capping                  : 142832257 us
         Sync Boost                        : 0 us
         SW Thermal Slowdown               : 0 us
         HW Thermal Slowdown               : 0 us
@@ -27,18 +27,18 @@ GPU 00000000:00:04.0
     Sparse Operation Mode                 : N/A
     GPU Power Readings
         Average Power Draw                : N/A
-        Instantaneous Power Draw          : 46.58 W
+        Instantaneous Power Draw          : 52.49 W
         Current Power Limit               : 70.00 W
         Requested Power Limit             : 70.00 W
         Default Power Limit               : 70.00 W
         Min Power Limit                   : 60.00 W
         Max Power Limit                   : 70.00 W
     Power Samples
-        Duration                          : 2.37 sec
+        Duration                          : 2.38 sec
         Number of Samples                 : 119
-        Max                               : 68.08 W
-        Min                               : 33.94 W
-        Avg                               : 61.67 W
+        Max                               : 70.14 W
+        Min                               : 37.38 W
+        Avg                               : 57.47 W
     GPU Memory Power Readings 
         Average Power Draw                : N/A
         Instantaneous Power Draw          : N/A

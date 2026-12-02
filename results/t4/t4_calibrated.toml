@@ -10,6 +10,6 @@ fp16 = 65.0
 
 # Fitted by validation/gemm.py from gemm_fp16.csv and bandwidth_fp16.csv (reduce).
 [efficiency]
-compute = 0.4150
-memory = 0.8536
-kernel_overhead_us = 5.84
+compute = 0.3880
+memory = 0.8523
+kernel_overhead_us = 5.82
