@@ -1,0 +1,17 @@
+# NVIDIA A100 SXM4 80GB. Dense peaks from the datasheet.
+name = "A100 SXM 80GB"
+vector_tflops = 19.5
+hbm_bandwidth_gb_s = 2039.0
+hbm_capacity_gb = 80.0
+
+[matmul_tflops]
+fp32 = 19.5
+tf32 = 156.0
+bf16 = 312.0
+fp16 = 312.0
+
+# Spec-sheet roofline. Replace with values fitted from bench/ results.
+[efficiency]
+compute = 1.0
+memory = 1.0
+kernel_overhead_us = 0.0

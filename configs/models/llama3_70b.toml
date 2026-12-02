@@ -1,0 +1,9 @@
+name = "llama-3-70b"
+n_layers = 80
+d_model = 8192
+n_heads = 64
+n_kv_heads = 8
+d_ff = 28672
+vocab_size = 128256
+mlp = "swiglu"
+norm = "rmsnorm"

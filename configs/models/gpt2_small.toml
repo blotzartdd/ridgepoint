@@ -1,0 +1,12 @@
+name = "gpt2-small"
+n_layers = 12
+d_model = 768
+n_heads = 12
+n_kv_heads = 12
+d_ff = 3072
+vocab_size = 50257
+mlp = "gelu"
+norm = "layernorm"
+bias = true
+tied_embeddings = true
+learned_positions = 1024

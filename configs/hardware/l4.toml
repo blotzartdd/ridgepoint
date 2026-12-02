@@ -1,0 +1,18 @@
+# NVIDIA L4 24GB (available on Colab). Dense peaks from the datasheet (sparsity figures halved).
+name = "L4"
+vector_tflops = 30.3
+hbm_bandwidth_gb_s = 300.0
+hbm_capacity_gb = 24.0
+
+[matmul_tflops]
+fp32 = 30.3
+tf32 = 60.0
+bf16 = 121.0
+fp16 = 121.0
+fp8 = 242.0
+
+# Spec-sheet roofline. Replace with values fitted from bench/ results.
+[efficiency]
+compute = 1.0
+memory = 1.0
+kernel_overhead_us = 0.0
