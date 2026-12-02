@@ -1,0 +1,15 @@
+# NVIDIA T4 16GB (Colab free tier). Turing: FP16 tensor cores only, no BF16, TF32 or FP8.
+name = "T4"
+vector_tflops = 8.1
+hbm_bandwidth_gb_s = 320.0
+hbm_capacity_gb = 16.0
+
+[matmul_tflops]
+fp32 = 8.1
+fp16 = 65.0
+
+# Spec-sheet roofline. Replace with values fitted from bench/ results.
+[efficiency]
+compute = 1.0
+memory = 1.0
+kernel_overhead_us = 0.0

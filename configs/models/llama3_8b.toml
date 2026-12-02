@@ -1,0 +1,9 @@
+name = "llama-3-8b"
+n_layers = 32
+d_model = 4096
+n_heads = 32
+n_kv_heads = 8
+d_ff = 14336
+vocab_size = 128256
+mlp = "swiglu"
+norm = "rmsnorm"

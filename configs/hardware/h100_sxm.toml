@@ -1,0 +1,18 @@
+# NVIDIA H100 SXM5 80GB. Dense peaks from the datasheet (sparsity figures halved).
+name = "H100 SXM"
+vector_tflops = 67.0
+hbm_bandwidth_gb_s = 3350.0
+hbm_capacity_gb = 80.0
+
+[matmul_tflops]
+fp32 = 67.0
+tf32 = 494.7
+bf16 = 989.4
+fp16 = 989.4
+fp8 = 1978.9
+
+# Spec-sheet roofline. Replace with values fitted from bench/ results.
+[efficiency]
+compute = 1.0
+memory = 1.0
+kernel_overhead_us = 0.0
