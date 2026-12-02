@@ -15,7 +15,10 @@ crates/ridgepoint/   Rust library: hardware and model configs, op lowering, roof
 crates/cli/          `ridgepoint` CLI
 configs/hardware/    H100 SXM, A100 80GB, L4, T4 (datasheet dense peaks)
 configs/models/      GPT-2 small, Llama-3 8B and 70B
-bench/               PyTorch microbenchmarks that produce the measurements to validate against
+bench/               PyTorch microbenchmarks: GEMM, HBM bandwidth, attention
+notebooks/           Colab notebook that runs bench/ and downloads the results
+validation/          compares measurements with the model and fits [efficiency]
+results/             measured CSVs, one folder per GPU
 ```
 
 ## Usage
@@ -44,12 +47,22 @@ Modes: `train` (forward, backward and AdamW step), `prefill` and `decode` (one t
 sequence on top of `--seq-len` cached tokens). `--json` prints every op with its timing,
 and `ridgepoint gemm --hw ... -m 1 -k 4096 -n 4096` predicts a single GEMM.
 
-Measure GEMMs on a GPU (Colab works):
+### Validating on a GPU
+
+1. **Benchmark (Colab):** open `notebooks/colab_single_gpu.ipynb` in Colab with an L4
+   runtime and run all cells. It runs the GEMM, HBM-bandwidth and attention sweeps in
+   `bench/`, records clocks and power, and downloads `results_l4.zip`. On another machine
+   with a GPU, run the scripts directly, e.g. `python bench/gemm.py --dtype bf16 --out results/l4/gemm_bf16.csv`.
+2. **Validate (locally, no GPU):** unzip the results at the repo root, then compare the
+   measurements with the model and fit `[efficiency]`:
 
 ```sh
-pip install -r bench/requirements.txt
-python bench/gemm.py --dtype bf16 --out results/gemm_l4_bf16.csv
+cargo build --release
+python3 validation/gemm.py results/l4/gemm_bf16.csv --bandwidth results/l4/bandwidth_bf16.csv
 ```
+
+It prints the error per GEMM for the spec-sheet and the calibrated roofline, and writes
+the per-shape CSV and the calibrated hardware config next to the input.
 
 ## Model
 
